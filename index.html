@@ -1,16 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>BG Awards - Login</title>
+    <link rel="stylesheet" href="css/normalize.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 </head>
 <body>
-    
+
+    <header class="barra-superior glass-nav">
+        <div class="encabezado-login">
+            <h1>BigHouse Awards</h1>
+            <p>Edición <span class="destacado">Invierno</span></p>
+        </div>
+    </header>
+
+    <main class="pagina-centrada fondo-artico">
+
+        <div class="tarjeta panel-vidrio">
+            <div class="tarjeta-contenido">
+
+                <div id="vista-login">
+                    <form class="formulario-apilado">
+
+                        <div class="grupo-campo">
+                            <label for="email">Email</label>
+                            <div class="envoltorio-campo">
+                                <span class="material-symbols-outlined icono-campo">mail</span>
+                                <input type="email" id="email" placeholder="tunombre@gmail.com" required>
+                            </div>
+                        </div>
+
+                        <div class="grupo-campo">
+                            <div class="fila-label">
+                                <label for="password">Contraseña</label>
+                                <a href="#" class="enlace-sutil" id="link-recuperar">¿Olvidaste tu contraseña?</a>
+                            </div>
+                            <div class="envoltorio-campo">
+                                <span class="material-symbols-outlined icono-campo">lock</span>
+                                <input type="password" id="password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <div id="error-login" class="mensaje-error"></div>
+
+                        <button type="button" class="boton boton-primario" id="ingresar-button">
+                            Ingresar
+                        </button>
+
+                    </form>
+                </div>
+
+                <div id="vista-recuperar" class="vista-oculta">
+                    <form class="formulario-apilado">
+
+                        <div class="grupo-campo">
+                            <label for="recuperar-mail">Email</label>
+                            <div class="envoltorio-campo">
+                                <span class="material-symbols-outlined icono-campo">mail</span>
+                                <input type="email" id="recuperar-mail" placeholder="tunombre@gmail.com" required>
+                            </div>
+                        </div>
+
+                        <div id="error-recuperar"  class="mensaje-error"></div>
+                        <div id="exito-recuperar"  class="mensaje-exito"></div>
+
+                        <button type="button" class="boton boton-primario" id="enviar-button">
+                            Enviar link
+                        </button>
+
+                        <button type="button" class="boton boton-secundario" id="volver-button">
+                            Volver
+                        </button>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/index.js"></script>
 </body>
+<footer class="pie-index">
+    <h2>BigHouse Awards. All rights reserved <span>(dea reservaba derechos)</span></h2>
+</footer>
 </html>

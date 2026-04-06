@@ -1,0 +1,42 @@
+:root {
+    
+    --color-primario: #1e1e2d;
+    --color-secundario: #c2c2f2;
+    --color-terciario: #01daf3;
+    --color-neutro: #0D0E1C;
+    --color-gris: #918f99;
+    --color-texto: #e2e0f5;
+    --fuente-titulo: "Montserrat", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body{
+    font-size: 62.5%;
+    margin: 0;
+}
+
+html{
+    font-size: 1.6rem;
+    font-family: var(--fuente-titulo);
+}
+
+h1, h2, h3{
+  font-weight:  800;
+  line-height:  1.2;
+  letter-spacing: -0.02em;
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style:  normal;
+  font-size:   1.2rem;
+  line-height: 1;
+  /* Evita que el texto se seleccione al hacer clic */
+  user-select: none;
+}
