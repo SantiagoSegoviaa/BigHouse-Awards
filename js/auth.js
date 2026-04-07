@@ -15,7 +15,7 @@ async function getPerfil(){
         .eq('id_usuario',session.user.id)
         .single()
     if(error)
-        return null
+        return null;
 
     return data;
 }
@@ -81,6 +81,21 @@ async function protegerAdmin(){
 
 async function RecuperarPassword(email){
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (!emailRegex.test(email)) {
+        return { error: "El formato del correo es inválido. Asegurate de incluir el '@' y un dominio (ej: .com)." };
+    }
+
+    const {data: usuario, error: errorBusqueda} = await db
+        .from('usuarios')
+        .select('email')
+        .eq('email',email)
+        .single();
+
+    if(!usuario || errorBusqueda)
+        return {error : "Correo no registrado para los BigHouse Awards"}
+
     const { error } = await db.auth.resetPasswordForEmail(
         email,
         // En desarrollo (luego cambiar)
@@ -91,7 +106,7 @@ async function RecuperarPassword(email){
     if(error)
         return {error : error.message}
     else
-        return {ok: true}
+        return {ok : true}
 
 }
 
@@ -102,7 +117,7 @@ async function ActualizarPassword(passwordnueva){
 
     if(!session)
     {
-        window.location.href='index.html'
+        window.location.href='index.html';
         return null;
     }
 
