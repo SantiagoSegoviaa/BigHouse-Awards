@@ -1,2 +1,16 @@
 # Credenciales y configuración sensible
 js/config.js
+.env
+.env.*
+
+# Dependencias y entornos (se reinstalan, no se versionan)
+node_modules/
+.venv/
+__pycache__/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Varios
+*.log
