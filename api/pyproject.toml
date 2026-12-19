@@ -10,9 +10,15 @@ requires-python = ">=3.14"
 dependencies = [
     "azure-identity>=1.27.1",
     "azure-keyvault-secrets>=4.12.0",
+    "boto3>=1.45.3",
     "fastapi[standard]>=0.165.2",
+    "httpx>=0.29.0",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
     "psycopg[binary,pool]>=3.3.9",
     "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
+    "python-multipart>=0.0.34",
 ]
 
 [project.scripts]
@@ -31,4 +37,4 @@ dev = [
 [tool.ruff.lint]
 ignore = ["I001"]
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body","fastapi.File"]
