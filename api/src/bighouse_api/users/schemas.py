@@ -1,23 +1,22 @@
-from pydantic import BaseModel, ConfigDict, Field
-from uuid import UUID
 from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class UserAvatarOut(BaseModel):
-    upload_url: str
-    file_key: str
+class UserCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
-
-class UserAvatarIn(BaseModel):
-    content_type: str
+    email: str = Field(min_length=3, max_length=254)
+    name: str = Field(min_length=2, max_length=50)
 
 
 class UserUpdate(BaseModel):
-
     model_config = ConfigDict(extra="forbid")
+
     name: str = Field(default=None, min_length=2, max_length=50)
-    is_public: bool | None = None
-    tagging_allowed: bool | None = None
+    is_public: bool = None
+    tagging_allowed: bool = None
 
 
 class UserOut(BaseModel):
@@ -31,6 +30,12 @@ class UserOut(BaseModel):
     email: str
     avatar_url: str | None = None
 
+
 class UsersList(BaseModel):
     count: int
     users: list[UserOut]
+
+
+class ActiveSessionsOut(BaseModel):
+    active_users: int
+    emails: list[str]

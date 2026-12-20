@@ -1,25 +1,75 @@
-import httpx
-from fastapi import APIRouter, HTTPException
+from uuid import UUID
 
-from bighouse_api.auth import schemas
-from bighouse_api.config import settings
+from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi.security import HTTPAuthorizationCredentials
+
+from bighouse_api.auth import dependencies, queries, schemas
+from bighouse_api.db import get_connection
+from bighouse_api.users import queries as user_queries
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=schemas.TokensOut)
 async def login(data: schemas.SignIn):
+    session = await queries.password_grant(data.email, data.password)
+    if session is None:
+        raise HTTPException(status_code=401, detail="invalid_credentials")
+    return session
 
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            f"{settings.supabase_url}/auth/v1/token",
-            params={"grant_type": "password"},
-            headers={"apikey": settings.supabase_publishable_key},
-            json={"email": data.email, "password": data.password}
-        )
 
-        if response.status_code == 400:
-            raise HTTPException(status_code=400, detail="Invalid email or password")
+@router.post("/refresh", response_model=schemas.TokensOut)
+async def refresh(data: schemas.RefreshIn):
+    session = await queries.refresh_grant(data.refresh_token)
+    if session is None:
+        raise HTTPException(status_code=401, detail="invalid_refresh_token")
+    return session
 
-        response.raise_for_status()
-        return response.json()
+
+@router.post("/logout", status_code=204)
+async def logout(
+    credentials: HTTPAuthorizationCredentials = Depends(dependencies.bearer),
+):
+    if not await queries.logout(credentials.credentials):
+        raise HTTPException(status_code=401, detail="invalid_token")
+    return Response(status_code=204)
+
+
+@router.post("/accept-invitation", response_model=schemas.TokensOut)
+async def accept_invitation(
+    data: schemas.AcceptInvitationIn,
+    conn=Depends(get_connection),
+):
+    session = await queries.verify_token_hash(data.token_hash, "invite")
+    if session is None:
+        raise HTTPException(status_code=401, detail="invalid_or_expired_link")
+
+    error = await queries.set_password(session["access_token"], data.password)
+    if error:
+        raise HTTPException(status_code=422, detail=error)
+
+    changes = {"must_change_password": False}
+    if data.name is not None:
+        changes["name"] = data.name
+    await user_queries.update_user(
+        conn, user_id=UUID(session["user"]["id"]), changes=changes
+    )
+    return session
+
+
+@router.post("/forgot-password", status_code=204)
+async def forgot_password(data: schemas.ForgotPasswordIn):
+    await queries.send_recovery_email(data.email)
+    return Response(status_code=204)
+
+
+@router.post("/reset-password", response_model=schemas.TokensOut)
+async def reset_password(data: schemas.ResetPasswordIn):
+    session = await queries.verify_token_hash(data.token_hash, "recovery")
+    if session is None:
+        raise HTTPException(status_code=401, detail="invalid_or_expired_link")
+
+    error = await queries.set_password(session["access_token"], data.password)
+    if error:
+        raise HTTPException(status_code=422, detail=error)
+    return session
