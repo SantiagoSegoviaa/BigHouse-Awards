@@ -69,7 +69,7 @@ async def delete_user(user_id: UUID) -> bool:
     response.raise_for_status()
     return True
     
-async def get_all_sessions(conn: AsyncConnection) -> list[str]:
+async def get_active_user_emails(conn: AsyncConnection) -> list[str]:
     cur = await conn.execute(
         """
         SELECT DISTINCT A.email

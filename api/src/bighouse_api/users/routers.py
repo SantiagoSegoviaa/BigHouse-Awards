@@ -30,8 +30,12 @@ def with_avatar_url(user: dict) -> dict:
     return user
 
 
-async def apply_update(conn, user_id: UUID, body: schemas.UserUpdate) -> dict:
+async def apply_update(conn, user_id: UUID, body: schemas.UserUpdate, admin: dict) -> dict:
     changes = body.model_dump(exclude_unset=True)
+
+    if not admin and "must_change_password" in changes:
+        raise HTTPException(status_code=403, detail="admin_only")
+
     if not changes:
         raise HTTPException(status_code=400, detail="no_changes_provided")
 
@@ -92,7 +96,7 @@ async def update_me(
     me: dict = Depends(get_current_user),
     conn=Depends(get_connection),
 ):
-    return await apply_update(conn, me["id"], body)
+    return await apply_update(conn, me["id"], body, admin=None)
 
 
 @router.put("/me/password", status_code=204)
@@ -182,7 +186,7 @@ async def update_user_admin(
     admin: dict = Depends(require_admin),
     conn=Depends(get_connection),
 ):
-    return await apply_update(conn, user_id, body)
+    return await apply_update(conn, user_id, body, admin)
 
 
 @router.put("/{user_id}/avatar", response_model=schemas.UserOut)

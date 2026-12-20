@@ -17,6 +17,7 @@ class UserUpdate(BaseModel):
     name: str = Field(default=None, min_length=2, max_length=50)
     is_public: bool = None
     tagging_allowed: bool = None
+    must_change_password: bool = None
 
 
 class UserOut(BaseModel):
