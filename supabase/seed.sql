@@ -52,10 +52,5 @@ select
 from auth.users u
 where u.email like '%@test.local';
 
--- 3. Perfiles de la app
---    (cuando exista el trigger de perfil, este paso se borra: lo hará el trigger)
-insert into public.users (id, name, role, is_public, tagging_allowed, must_change_password) values
-  ('00000000-0000-0000-0000-000000000001', 'Admin', 'admin', false, true,  false),
-  ('00000000-0000-0000-0000-000000000002', 'Facu',  'user',  false, true,  false),
-  ('00000000-0000-0000-0000-000000000003', 'Juan',  'user',  true,  true,  false),
-  ('00000000-0000-0000-0000-000000000004', 'Mati',  'user',  false, false, false);
+
+update public.users SET role='admin' where users.id = '00000000-0000-0000-0000-000000000001'
