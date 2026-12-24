@@ -34,11 +34,41 @@ async function HandleLogin(){
 
     const resultado = await login(email, password);
 
-    if(resultado?.error)
-    {
-        MostrarError('error-login',resultado.error);
+    if (resultado?.error) {
+        MostrarError('error-login', resultado.error);
+    } else {
+        window.location.href = 'feed.html'
+        const res = await fetch(`${API_URL}/users/me`, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        console.log(await res.json());
     }
 
+}
+
+const API_URL = 'http://127.0.0.1:8000';
+let accessToken = null;
+
+async function login(email, password) {
+    try {
+        const res = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            const mensajes = { invalid_credentials: 'Email o contraseña incorrectos' };
+            return { error: mensajes[data.detail] ?? 'No se pudo iniciar sesión' };
+        }
+
+        accessToken = data.access_token;
+        localStorage.setItem('refresh_token', data.refresh_token);
+        return data;
+    } catch {
+        return { error: 'No se pudo conectar con el servidor' };
+    }
 }
 
 function MostrarError(id,mensaje){

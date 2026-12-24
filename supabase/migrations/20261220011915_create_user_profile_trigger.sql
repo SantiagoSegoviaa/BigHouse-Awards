@@ -5,13 +5,14 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.users (id, name)
+  insert into public.users (id, name, role)
   values (
     new.id,
     coalesce(
       nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
       split_part(new.email, '@', 1)
-    )
+    ),
+    coalesce(new.raw_user_meta_data ->> 'role','guest')
   );
   return new;
 end;

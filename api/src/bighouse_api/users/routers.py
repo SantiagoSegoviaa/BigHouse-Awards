@@ -31,9 +31,9 @@ def with_avatar_url(user: dict) -> dict:
 
 
 async def apply_update(conn, user_id: UUID, body: schemas.UserUpdate, admin: dict) -> dict:
-    changes = body.model_dump(exclude_unset=True)
+    changes = body.model_dump(exclude_unset=True, exclude_none=True)
 
-    if not admin and "must_change_password" in changes:
+    if not admin and ("must_change_password" in changes or "role" in changes):
         raise HTTPException(status_code=403, detail="admin_only")
 
     if not changes:
